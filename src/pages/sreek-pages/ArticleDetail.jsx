@@ -3,6 +3,9 @@ import { useParams, Navigate } from "react-router-dom";
 import ArticleBar from "../../components/sreekaanth/ArticleBar";
 import AboutArticle from "../../components/sreekaanth/AboutArticle";
 import RelatedArticles from "../../components/sreekaanth/RelatedArticles";
+import { useQuery } from "@tanstack/react-query";
+import { getServiceById } from "../../api/serviceApi";
+import { getArticleById } from "../../api/articleApi";
 
 const toArticleSlug = (title) =>
   title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -53,10 +56,19 @@ export const allArticles = [
 ];
 
 export default function ArticleDetail() {
-  const { slug } = useParams();
+  const { id } = useParams();
 
-  const article = allArticles.find((a) => toArticleSlug(a.title) === slug);
-  if (!article) return <Navigate to="/" replace />;
+  const { data: article, isLoading, error } = useQuery({
+      queryKey: ["service",id],
+      queryFn: () => getArticleById(id)
+    })
+
+  if(isLoading) {
+    return <p>Loading...</p>
+  }
+
+  // const article = allArticles.find((a) => toArticleSlug(a.title) === slug);
+  // if (!article) return <Navigate to="/" replace />;
 
   return (
     <div style={{
@@ -68,18 +80,18 @@ export default function ArticleDetail() {
 
         {/* 66 — Article Bar */}
         <ArticleBar
-          category={article.category}
-          readTime={article.readTime}
-          title={article.title}
-          excerpt={article.excerpt}
+          category={article?.category}
+          readTime={article?.readTime}
+          title={article?.title}
+          excerpt={article?.excerpt}
         />
 
         {/* 67 — About Article */}
-        <AboutArticle slug={slug} />
+        <AboutArticle slug={article?.contentHtml} />
 
         {/* 68 — Related Articles */}
         <RelatedArticles
-          currentSlug={slug}
+          currentSlug={article?.title}
           allArticles={allArticles}
         />
 

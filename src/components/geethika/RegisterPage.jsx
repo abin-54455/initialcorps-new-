@@ -1,5 +1,7 @@
+import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { registerUser } from "../../api/authApi";
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -9,9 +11,33 @@ export default function RegisterPage() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
 
+  const registerMutation = useMutation({
+    mutationFn: registerUser,
+  });
+
   const handleRegister = (e) => {
-    e.preventDefault();
-    navigate("/dashboard");
+    
+      e.preventDefault();
+
+      registerMutation.mutate(
+        {
+          fullName,
+          email,
+          phone,
+          password,
+        },
+        {
+          onSuccess: (data) => {
+            alert(data.message);
+            navigate("/login");
+          },
+
+          onError: (error) => {
+            alert(error.response?.data?.message || "Registration failed");
+          },
+        }
+      );
+  
   };
 
   return (

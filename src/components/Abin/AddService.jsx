@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { Save } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { createService } from "../../api/serviceApi";
 
 const AddServiceForm = ({ onSuccess, onCancel }) => {
   const [formData, setFormData] = useState({
@@ -11,34 +13,70 @@ const AddServiceForm = ({ onSuccess, onCancel }) => {
     premiumPrice: "",
     basicTimeline: "",
     premiumTimeline: "",
+
+    whatsIncluded: [""],
+    documentsRequired: [""],
   });
+
+
+  const queryClient = useQueryClient()
+  const mutation = useMutation({
+    mutationFn: createService,
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["services"],
+      });
+
+      alert("Service created successfully");
+      onCancel(); // or close modal
+    },
+
+    onError: (error) => {
+      alert(error.response?.data?.message || "Something went wrong");
+    },
+  });
+
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  const handleArrayChange = (field, index, value) => {
+    const updated = [...formData[field]];
+    updated[index] = value;
+
+    setFormData((prev) => ({
+      ...prev,
+      [field]: updated,
+    }));
+  };
+
+
+
+  const addField = (field) => {
+    setFormData((prev) => ({
+      ...prev,
+      [field]: [...prev[field], ""],
+    }));
+  };
+
+  const removeField = (field, index) => {
+    setFormData((prev) => ({
+      ...prev,
+      [field]: prev[field].filter((_, i) => i !== index),
+    }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     try {
-      const response = await fetch("http://localhost:5000/api/services", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...formData,
-          category: formData.category.toLowerCase() // Normalizes key references
-        }),
+      mutation.mutate({
+        ...formData,
+        category: formData.category.toLowerCase(),
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to save service");
-      }
-
-      alert("Service saved successfully!");
-      if (onSuccess) onSuccess(data); // Injects state downstream inside display engine
     } catch (error) {
       console.error("Error:", error);
       alert(error.message || "Failed to save service");
@@ -105,6 +143,87 @@ const AddServiceForm = ({ onSuccess, onCancel }) => {
           />
         </div>
 
+        <div className="space-y-2">
+          <label className="block text-xs font-bold text-slate-700 tracking-wide">What's Included</label>
+
+          {formData.whatsIncluded.map((item, index) => (
+            <div key={index} className="flex gap-2">
+              <input
+                type="text"
+                value={item}
+                onChange={(e) =>
+                  handleArrayChange(
+                    "whatsIncluded",
+                    index,
+                    e.target.value
+                  )
+                }
+                className="w-full text-sm px-3 py-2 border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                placeholder="PAN & TAN"
+              />
+
+              <button
+                type="button"
+                className="text-xs"
+                onClick={() =>
+                  removeField("whatsIncluded", index)
+                }
+              >
+                Remove
+              </button>
+            </div>
+          ))}
+
+          <button
+            type="button"
+            className="text-xs"
+            onClick={() => addField("whatsIncluded")}
+          >
+            + Add Item
+          </button>
+        </div>
+
+
+        <div className="space-y-2">
+          <label className="block text-xs font-bold text-slate-700 tracking-wide">Documents Required</label>
+
+          {formData.documentsRequired.map((item, index) => (
+            <div key={index} className="flex gap-2">
+              <input
+                type="text"
+                value={item}
+                onChange={(e) =>
+                  handleArrayChange(
+                    "documentsRequired",
+                    index,
+                    e.target.value
+                  )
+                }
+                className="w-full text-sm px-3 py-2 border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                placeholder="Aadhaar Card"
+              />
+
+              <button
+                type="button"
+                className="text-xs"
+                onClick={() =>
+                  removeField("documentsRequired", index)
+                }
+              >
+                Remove
+              </button>
+            </div>
+          ))}
+
+          <button
+            type="button"
+            className="text-xs"
+            onClick={() => addField("documentsRequired")}
+          >
+            + Add Item
+          </button>
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1">
             <label className="block text-xs font-bold text-slate-700 tracking-wide">Basic Price</label>
@@ -169,11 +288,12 @@ const AddServiceForm = ({ onSuccess, onCancel }) => {
 
         <div className="flex items-center gap-2 pt-3">
           <button
+            disabled={mutation.isPending}
             type="submit"
             className="bg-[#059669] hover:bg-[#047857] text-white text-sm font-semibold py-2 px-4 rounded-md shadow flex items-center gap-1.5 transition-colors"
           >
             <Save size={16} />
-            Save Service
+            {mutation.isPending ? "Saving..." : "Save Service"}
           </button>
 
           <button

@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Save } from 'lucide-react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { updateArticle } from '../../api/articleApi';
 
 const EditArticle = ({ article, onSave, onCancel }) => {
   const [formData, setFormData] = useState({
@@ -22,6 +24,25 @@ const EditArticle = ({ article, onSave, onCancel }) => {
     }
   }, [article]);
 
+
+  const queryClient = useQueryClient()
+  const mutation = useMutation({
+    mutationFn: updateArticle,
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["articles"],
+      });
+
+      alert("Service updated successfully");
+      onCancel(); // or close modal
+    },
+
+    onError: (error) => {
+      alert(error.response?.data?.message || "Something went wrong");
+    },
+  })
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -29,25 +50,18 @@ const EditArticle = ({ article, onSave, onCancel }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
+    console.log("form data",formData)
     try {
-      const response = await fetch(`http://localhost:5000/api/articles/${article._id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to update article document");
-      }
-
-      alert("Article structural fields updated successfully!");
-      if (onSave) onSave(data);
+      mutation.mutate({
+        id: article._id,
+      articleData: {
+          ...formData,
+          category: formData.category.toLowerCase(),
+        },
+      })
     } catch (error) {
-      console.error("Update Error Pipeline Error:", error);
-      alert(error.message || "Failed to update article");
+      console.error("Error:", error);
+      alert(error.message || "Failed to save service");
     }
   };
 

@@ -1,5 +1,7 @@
+import { useMutation } from '@tanstack/react-query';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { loginUser } from '../../api/authApi';
 
 export default function UserSignIn({ onClose }) {
   const navigate = useNavigate();
@@ -8,16 +10,32 @@ export default function UserSignIn({ onClose }) {
   const [password, setPassword] = useState("1234567");
   const [errorMsg, setErrorMsg] = useState("");
 
+  const loginMutation = useMutation({
+    mutationFn: loginUser,
+  });
+
   const handleSignIn = async (e) => {
-    e.preventDefault();
-    setErrorMsg("");
-    
-    // Your authentication/submission logic goes here...
-    
-    // Redirects to the Services Page upon submission
-    navigate("/ServicesPage"); 
+    e.preventDefault()
+     loginMutation.mutate(
+        {
+          email,
+          password,
+          role:"user"
+        },
+        {
+          onSuccess: (data) => {
+            alert(data.message);
+            navigate("/servicesPage");
+          },
+
+          onError: (error) => {
+            alert(error.response?.data?.message || "Registration failed");
+          },
+        }
+      );
   };
 
+    
   const handleClose = () => {
     if (onClose) {
       onClose();

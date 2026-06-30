@@ -1,4 +1,6 @@
+import { useQuery } from "@tanstack/react-query";
 import BasicCard from "../../components/sreekaanth/BasicCard";
+import { getServices } from "../../api/serviceApi";
 
 export const basicServices = [
   {
@@ -105,20 +107,34 @@ export const basicServices = [
   }
 ];
 
+
+
 const BasicServices = () => {
+
+  const { data: servicesData, isLoading, error } = useQuery({
+    queryKey: ["services"],
+    queryFn: getServices
+  })
+
+  
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
-      {basicServices.map((service, index) => (
+
+      {
+       isLoading ? <p>loading...</p> : (
+      servicesData?.map((service,) => (
         <BasicCard
-          key={index}
-          title={service.title}
-          subtitle={service.subtitle}
-          price={service.price}
-          duration={service.duration}
-          features={service.features}
-          popular={service.popular}
+          key={service?._id}
+          serviceId={service?._id}
+          title={service?.title}
+          subtitle={service?.shortDescription}
+          price={service?.basicPrice}
+          duration={service?.basicTimeline}
+          features={service?.whatsIncluded}
+          popular={service?.popular}
         />
-      ))}
+      ))
+    )}
     </div>
   );
 };

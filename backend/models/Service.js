@@ -40,7 +40,23 @@ const serviceSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+
+    whatsIncluded: [
+      {
+        type: String,
+      },
+    ],
+
+    documentsRequired: [
+      {
+        type: String,
+      },
+    ],
   },
+
+
+
+
   {
     timestamps: true,
   }

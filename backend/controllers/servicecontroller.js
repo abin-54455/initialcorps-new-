@@ -4,9 +4,12 @@ const Service = require("../models/Service");
 const createService = async (req, res) => {
   try {
     const service = await Service.create(req.body);
-    res.status(201).json(service);
+    res.status(201).json({
+      success:true,
+      message:"Service successfully created"
+    });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Internal server error" });
   }
 };
 
@@ -14,9 +17,37 @@ const createService = async (req, res) => {
 const getServices = async (req, res) => {
   try {
     const services = await Service.find();
-    res.json(services);
+    res.json({
+      success:true,
+      data:services
+    });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+const getServiceById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const service = await Service.findById(id);
+
+    if (!service) {
+      return res.status(404).json({
+        success: false,
+        message: "Service not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: service,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 
@@ -25,7 +56,7 @@ const updateService = async (req, res) => {
   try {
     const { id } = req.params;
     const updatedService = await Service.findByIdAndUpdate(id, req.body, {
-      new: true, // returns the newly modified document instead of original
+      returnDocument:"after",  // returns the newly modified document instead of original
       runValidators: true,
     });
 
@@ -35,7 +66,7 @@ const updateService = async (req, res) => {
 
     res.json(updatedService);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Internal server error" });
   }
 };
 
@@ -51,13 +82,14 @@ const deleteService = async (req, res) => {
 
     res.json({ message: "Service deleted successfully", id });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Internal server error" });
   }
 };
 
 module.exports = {
   createService,
   getServices,
+  getServiceById ,
   updateService,
   deleteService,
 };

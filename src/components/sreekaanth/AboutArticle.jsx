@@ -224,11 +224,11 @@ const ARTICLE_CONTENT = {
 const WHATSAPP_NUMBER = "919876543210";
 
 export default function AboutArticle({ slug }) {
-  const toSlug = (title) =>
-    title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+  // const toSlug = (title) =>
+  //   title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
-  const content = ARTICLE_CONTENT[slug] || ARTICLE_CONTENT["complete-guide-to-company-incorporation-in-india"];
-  const { sections, whatsappText } = content;
+  // const content = ARTICLE_CONTENT[slug] || ARTICLE_CONTENT["complete-guide-to-company-incorporation-in-india"];
+  // const { sections, whatsappText } = content;
 
   return (
     <div style={{
@@ -238,67 +238,10 @@ export default function AboutArticle({ slug }) {
       padding: "32px 36px",
       marginBottom: "24px",
     }}>
-      {sections.map((section, i) => (
-        <div key={i} style={{ marginBottom: i < sections.length - 1 ? "28px" : 0 }}>
-          {/* Section heading */}
-          <h2 style={{
-            fontSize: "17px",
-            fontWeight: 700,
-            color: "#0f172a",
-            marginBottom: "10px",
-            lineHeight: 1.3,
-          }}>
-            {section.heading}
-          </h2>
-
-          {/* Plain body text */}
-          {section.body && (
-            <p style={{ fontSize: "14px", color: "#475569", lineHeight: 1.75, margin: 0 }}>
-              {section.body}
-            </p>
-          )}
-
-          {/* Definition list (bold term + detail) */}
-          {section.list && (
-            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "8px" }}>
-              {section.list.map((item, j) => (
-                <li key={j} style={{ fontSize: "14px", color: "#475569", lineHeight: 1.65 }}>
-                  <span style={{ fontWeight: 700, color: "#0f172a" }}>{item.term}: </span>
-                  {item.detail}
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {/* Numbered steps */}
-          {section.numbered && (
-            <ol style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "8px" }}>
-              {section.numbered.map((item, j) => (
-                <li key={j} style={{ fontSize: "14px", color: "#475569", lineHeight: 1.65, display: "flex", gap: "8px" }}>
-                  <span style={{ fontWeight: 700, color: "#D09A4E", flexShrink: 0 }}>{j + 1}.</span>
-                  <span>
-                    <span style={{ fontWeight: 700, color: "#0f172a" }}>{item.term}: </span>
-                    {item.detail}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          )}
-
-          {/* Bullet list */}
-          {section.bullets && (
-            <ul style={{ padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "6px", listStyle: "none" }}>
-              {section.bullets.map((b, j) => (
-                <li key={j} style={{ fontSize: "14px", color: "#475569", lineHeight: 1.65, display: "flex", gap: "8px", alignItems: "flex-start" }}>
-                  <span style={{ color: "#D09A4E", marginTop: "6px", flexShrink: 0, fontSize: "7px" }}>●</span>
-                  {b}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      ))}
-
+      {
+        slug
+      }
+      
       {/* CTA bar */}
       <div style={{
         marginTop: "32px",
@@ -334,7 +277,7 @@ export default function AboutArticle({ slug }) {
             View Services
           </button>
           <a
-            href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappText)}`}
+            href="https://wa.me/919876543210?text=Hi%2C%20I%20would%20like%20to%20know%20more%20about%20your%20Company%20Incorporation%20service."
             target="_blank"
             rel="noopener noreferrer"
             style={{

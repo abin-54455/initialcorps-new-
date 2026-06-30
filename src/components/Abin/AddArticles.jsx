@@ -1,5 +1,8 @@
 import React, { useState } from "react";
 import { Save } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+import { createArticle } from "../../api/articleApi";
 
 const AddArticles = ({ onSuccess, onCancel }) => {
   const [formData, setFormData] = useState({
@@ -10,6 +13,25 @@ const AddArticles = ({ onSuccess, onCancel }) => {
     contentHtml: "",
   });
 
+
+   const queryClient = useQueryClient()
+  const mutation = useMutation({
+    mutationFn: createArticle,
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["articles"],
+      });
+
+      alert("Service created successfully");
+      onCancel(); // or close modal
+    },
+
+    onError: (error) => {
+      alert(error.response?.data?.message || "Something went wrong");
+    },
+  });
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -17,25 +39,15 @@ const AddArticles = ({ onSuccess, onCancel }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    try {
-      const response = await fetch("http://localhost:5000/api/articles", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+   
+   try {
+      mutation.mutate({
+        ...formData,
+        category: formData.category.toLowerCase(),
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to save article");
-      }
-
-      alert("Article saved successfully!");
-      if (onSuccess) onSuccess(data); // Append tracking element locally in parent component
     } catch (error) {
       console.error("Error:", error);
-      alert(error.message || "Failed to save article");
+      alert(error.message || "Failed to save service");
     }
   };
 

@@ -5,10 +5,12 @@ const {
   getArticles,
   updateArticle,
   deleteArticle,
+  getArticleById,
 } = require("../controllers/articleController");
 
 router.post("/", createArticle);
 router.get("/", getArticles);
+router.get("/:id", getArticleById)
 router.put("/:id", updateArticle);
 router.delete("/:id", deleteArticle);
 

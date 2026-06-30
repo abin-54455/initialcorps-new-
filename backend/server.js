@@ -14,13 +14,15 @@ app.use(express.json());
 const articleRoutes = require("./routes/articleRoutes");
 const serviceRoutes = require("./routes/serviceRoutes");
 const bannerRoutes = require("./routes/bannerRoutes");
+const authRoutes = require("./routes/authRoutes");
+const orderRoutes = require("./routes/orderRoutes")
 
+app.use("/api/auth",authRoutes)
 app.use("/api/services", serviceRoutes);
 app.use("/api/articles", articleRoutes);
 app.use("/api/banners", bannerRoutes);
-app.get("/", (req, res) => {
-  res.send("The admin module were working");
-});
+app.use("/api/orders",orderRoutes)
+
 
 const PORT = process.env.PORT || 5000;
 

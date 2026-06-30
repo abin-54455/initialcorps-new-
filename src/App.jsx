@@ -38,6 +38,7 @@ import ExeDashIndividualOrders from './components/geethika/ExeDashIndividualOrde
 import ExeIndividualOrder from './components/geethika/ExeIndividualOrder';
 import ExeProfileCard from './components/geethika/ExeProfileCard';
 import ExeSummary from './components/geethika/ExeSummary';
+import ServiceDetail from './pages/sreek-pages/ServiceDetail';
 
 export default function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -66,7 +67,7 @@ export default function App() {
         <Route path="/settingpage" element={<SettingPage />} />
 
         {/* Article Slug Engine */}
-        <Route path="/article/:slug" element={<ArticleDetail />} />
+        <Route path="/article/:id" element={<ArticleDetail />} />
 
         {/* ========================================================================= */}
         {/* B. EXECUTIVE ISOLATED RAW DEVELOPER ROUTING LAYER                        */}
@@ -85,6 +86,7 @@ export default function App() {
         <Route path="/profile-card" element={<ExeProfileCard />} />
         <Route path="/profile-summary" element={<ExeSummary />} />
         <Route path="/*" element={<ServicesPage />} />
+        
 
         {/* ========================================================================= */}
         {/* C. SECURED EXECUTIVE LIVE PORTAL INNER LAYOUT MANAGEMENT                  */}

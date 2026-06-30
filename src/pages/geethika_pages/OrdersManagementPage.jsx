@@ -1,44 +1,55 @@
 import React, { useState } from 'react';
 import ExeIndividualOrder from '../../components/geethika/ExeIndividualOrder';
 import ExeManageOrders from '../../components/geethika/ExeManageOrders';
+import { useQuery } from '@tanstack/react-query';
+import { getOrders } from '../../api/orderApi';
 
 export default function OrdersManagementPage() {
   // Mock array data simulating incoming administrative database items
-  const [orders, setOrders] = useState([
-    {
-      id: 'ORD001',
-      title: 'Company Incorporation',
-      tier: 'PREMIUM',
-      client: 'Rajesh Kumar',
-      email: 'rajesh@techvista.ai',
-      phone: '+91 98765 43210',
-      date: '2026-06-05',
-      amount: '₹12,999',
-      status: 'Pending',
-      notes: 'Client requested expedited processing.'
-    },
-    {
-      id: 'ORD002',
-      title: 'GST Registration',
-      tier: 'BASIC',
-      client: 'Priya Sharma',
-      email: 'priya@greenearth.in',
-      phone: '+91 98123 45678',
-      date: '2026-06-04',
-      amount: '₹4,999',
-      status: 'Review',
-      notes: 'Documents uploaded for verification.'
-    }
-  ]);
+  // const [orders, setOrders] = useState([
+  //   {
+  //     id: 'ORD001',
+  //     title: 'Company Incorporation',
+  //     tier: 'PREMIUM',
+  //     client: 'Rajesh Kumar',
+  //     email: 'rajesh@techvista.ai',
+  //     phone: '+91 98765 43210',
+  //     date: '2026-06-05',
+  //     amount: '₹12,999',
+  //     status: 'Pending',
+  //     notes: 'Client requested expedited processing.'
+  //   },
+  //   {
+  //     id: 'ORD002',
+  //     title: 'GST Registration',
+  //     tier: 'BASIC',
+  //     client: 'Priya Sharma',
+  //     email: 'priya@greenearth.in',
+  //     phone: '+91 98123 45678',
+  //     date: '2026-06-04',
+  //     amount: '₹4,999',
+  //     status: 'Review',
+  //     notes: 'Documents uploaded for verification.'
+  //   }
+  // ]);
 
-  const handleStatusChange = (orderId, newStatus) => {
-    setOrders(prevOrders =>
-      prevOrders.map(order =>
-        order.id === orderId ? { ...order, status: newStatus } : order
-      )
-    );
-    console.log(`Updated Order ${orderId} status to: ${newStatus}`);
-  };
+  // const handleStatusChange = (orderId, newStatus) => {
+  //   setOrders(prevOrders =>
+  //     prevOrders.map(order =>
+  //       order.id === orderId ? { ...order, status: newStatus } : order
+  //     )
+  //   );
+  //   console.log(`Updated Order ${orderId} status to: ${newStatus}`);
+  // };
+
+  const {data:orders,isLoading,} = useQuery({
+      queryKey:["orders"],
+      queryFn:getOrders
+    })
+
+    if(isLoading) {
+      return <p>Loading..</p>
+    }
 
   return (
     <div style={{
@@ -68,7 +79,7 @@ export default function OrdersManagementPage() {
           <ExeIndividualOrder 
             key={singleOrder.id} 
             order={singleOrder} 
-            onStatusChange={handleStatusChange} 
+            
           />
         ))}
       </div>

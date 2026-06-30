@@ -2,6 +2,9 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { BookOpen } from "lucide-react";
 import ViewArticles from "./ViewArticles";
+import { getArticles } from "../../api/articleApi";
+import { useQuery } from "@tanstack/react-query";
+
 
 const toArticleSlug = (title) =>
   title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -89,6 +92,13 @@ const CSS = `
 export default function ArticleCards() {
   const navigate = useNavigate();
 
+   const { data: articles, isLoading, error } = useQuery({
+      queryKey: ["articles"],
+      queryFn:  getArticles
+    })
+
+    
+
   useEffect(() => {
     const id = "article-cards-styles";
     if (!document.getElementById(id)) {
@@ -100,10 +110,14 @@ export default function ArticleCards() {
     return () => { document.getElementById(id)?.remove(); };
   }, []);
 
-  const handleReadMore = (title) => {
-    navigate(`/article/${toArticleSlug(title)}`);
+  const handleReadMore = (id) => {
+    navigate(`/article/${id}`);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  if(isLoading) {
+    return <p>Loading...</p>
+  }
 
   return (
     <section className="ac-section">
@@ -127,7 +141,7 @@ export default function ArticleCards() {
               readTime={article.readTime}
               title={article.title}
               excerpt={article.excerpt}
-              onReadMore={() => handleReadMore(article.title)}
+              onReadMore={() => handleReadMore(article._id)}
             />
           ))}
         </div>

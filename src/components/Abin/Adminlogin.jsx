@@ -1,5 +1,7 @@
+import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { Navigate, useNavigate, useNavigation } from "react-router-dom";
+import { loginUser } from "../../api/authApi";
 function AdminSignInModal(props) {
   // Fixed error in user's initial email string to match criteria
   const initialEmail = props.initialEmail || "admin@initialcorps.in";
@@ -11,9 +13,14 @@ function AdminSignInModal(props) {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
-  
+
   // Added error message state for explicit validation feedback
   const [errorMessage, setErrorMessage] = useState("");
+
+  const loginMutation = useMutation({
+    mutationFn: loginUser,
+  });
+
 
   const handleEmailChange = (e) => {
     setEmail(e.target.value);
@@ -29,30 +36,36 @@ function AdminSignInModal(props) {
     setShowPassword(!showPassword);
   };
 
+
+
   const handleSubmit = (e) => {
-    e.preventDefault();
+    e.preventDefault()
+    loginMutation.mutate(
+      {
+        email,
+        password,
+        role: "admin"
+      },
+      {
+        onSuccess: (data) => {
+          alert(data.message);
+          navigate("/dashboardpage");
+        },
 
-    // Explicit structural email validation logic
-    if (email.trim().toLowerCase() !== "admin@initialcorps.in") {
-      setErrorMessage("Access Denied: Invalid administrator email address.");
-      return; // Halts compilation and blocks parent dispatch actions
-    }
-
-    if (onSignIn) {
-      onSignIn({
-        email: email,
-        password: password,
-      });
-    }
+        onError: (error) => {
+          alert(error.response?.data?.message || "Registration failed");
+        },
+      }
+    );
   };
 
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-gray-900/40 backdrop-blur-sm p-4 z-50">
       {/* Modal Container */}
       <div className="relative w-full max-w-md bg-white rounded-3xl p-8 shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-gray-100 flex flex-col items-center">
-        
+
         {/* Close Button */}
-        <button 
+        <button
           onClick={onClose}
           type="button"
           className="absolute top-5 right-5 text-gray-400 hover:text-gray-600 transition-colors bg-gray-100 rounded-full p-1.5"
@@ -90,7 +103,7 @@ function AdminSignInModal(props) {
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="w-full space-y-5">
-          
+
           {/* Email Field */}
           <div className="space-y-2">
             <label className="block text-sm font-bold text-gray-700">
@@ -108,9 +121,8 @@ function AdminSignInModal(props) {
                 onChange={handleEmailChange}
                 placeholder="admin@initialcorps.in"
                 required
-                className={`w-full pl-12 pr-4 py-3.5 bg-white border rounded-xl text-gray-700 placeholder-gray-300 focus:outline-none focus:ring-2 transition-all text-[15px] ${
-                  errorMessage ? "border-red-300 focus:ring-red-500/20 focus:border-red-500" : "border-gray-200 focus:ring-blue-500/20 focus:border-blue-500"
-                }`}
+                className={`w-full pl-12 pr-4 py-3.5 bg-white border rounded-xl text-gray-700 placeholder-gray-300 focus:outline-none focus:ring-2 transition-all text-[15px] ${errorMessage ? "border-red-300 focus:ring-red-500/20 focus:border-red-500" : "border-gray-200 focus:ring-blue-500/20 focus:border-blue-500"
+                  }`}
               />
             </div>
           </div>
@@ -132,9 +144,8 @@ function AdminSignInModal(props) {
                 onChange={handlePasswordChange}
                 placeholder="Enter password"
                 required
-                className={`w-full pl-12 pr-12 py-3.5 bg-white border rounded-xl text-gray-700 placeholder-gray-300 focus:outline-none focus:ring-2 transition-all text-[15px] ${
-                  errorMessage ? "border-red-300 focus:ring-red-500/20 focus:border-red-500" : "border-gray-200 focus:ring-blue-500/20 focus:border-blue-500"
-                }`}
+                className={`w-full pl-12 pr-12 py-3.5 bg-white border rounded-xl text-gray-700 placeholder-gray-300 focus:outline-none focus:ring-2 transition-all text-[15px] ${errorMessage ? "border-red-300 focus:ring-red-500/20 focus:border-red-500" : "border-gray-200 focus:ring-blue-500/20 focus:border-blue-500"
+                  }`}
               />
               <button
                 type="button"
@@ -158,7 +169,7 @@ function AdminSignInModal(props) {
           {/* Submit Button */}
           <button
             type="submit"
-            onClick={() => navigate('/dashboardpage')}
+            
             className="w-full mt-2 bg-[#1A365D] hover:bg-[#152c4d] text-white font-semibold py-4 px-4 rounded-xl flex items-center justify-center gap-2 shadow-lg transition-all active:scale-[0.99]"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

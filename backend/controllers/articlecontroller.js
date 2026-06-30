@@ -14,7 +14,10 @@ const createArticle = async (req, res) => {
 const getArticles = async (req, res) => {
   try {
     const articles = await Article.find().sort({ createdAt: -1 }); // Newest articles first
-    res.json(articles);
+    res.json({
+      success:true,
+      data:articles
+    });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -23,9 +26,13 @@ const getArticles = async (req, res) => {
 // Update Article
 const updateArticle = async (req, res) => {
   try {
+    console.log("inside update article fundtion")
+ 
     const { id } = req.params;
+    console.log("id",id)
+    console.log("body data",req.body)
     const updatedArticle = await Article.findByIdAndUpdate(id, req.body, {
-      new: true, // Return modified document instead of original
+      returnDocument:"after", 
       runValidators: true,
     });
 
@@ -36,6 +43,32 @@ const updateArticle = async (req, res) => {
     res.json(updatedArticle);
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+};
+
+// Get Article By ID
+const getArticleById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const article = await Article.findById(id);
+
+    if (!article) {
+      return res.status(404).json({
+        success: false,
+        message: "Article not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: article,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
 
@@ -58,6 +91,7 @@ const deleteArticle = async (req, res) => {
 module.exports = {
   createArticle,
   getArticles,
+  getArticleById,
   updateArticle,
   deleteArticle,
 };

@@ -20,7 +20,7 @@ const ICONS = {
 export const toSlug = (title) =>
   title.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
-const BasicCard = ({ title, subtitle, price, duration, features, popular }) => {
+const BasicCard = ({ title, serviceId, subtitle, price, duration, features, popular }) => {
   const Icon = ICONS[title] || FileText;
   const visibleFeatures = features.slice(0, 3);
   const remaining = features.length - visibleFeatures.length;
@@ -68,7 +68,7 @@ const BasicCard = ({ title, subtitle, price, duration, features, popular }) => {
 
       <div className="flex gap-3 mt-6">
         <Link
-          to={`/basic/${toSlug(title)}`}
+          to={`/basic/${serviceId}`}
           className="flex-1 border border-slate-200 rounded-xl py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors text-center"
         >
           View Details

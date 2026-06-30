@@ -107,7 +107,7 @@ export default function ServicesPage() {
             <Routes>
               <Route path="/"              element={<Navigate to="/basic" replace />} />
               <Route path="/basic"         element={<BasicServices />} />
-              <Route path="/basic/:slug"   element={<ServiceDetail plan="basic" />} />
+              <Route path="/basic/:id"   element={<ServiceDetail plan="basic" />} />
               <Route path="/premium"       element={<PremiumServices />} />
               <Route path="/premium/:slug" element={<ServiceDetail plan="premium" />} />
               <Route path="*"              element={<Navigate to="/basic" replace />} />

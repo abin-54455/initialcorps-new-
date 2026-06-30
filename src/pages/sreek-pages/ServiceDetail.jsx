@@ -7,6 +7,9 @@ import {
 } from "lucide-react";
 import { basicServices } from "./BasicServices";
 import { premiumServices } from "./PremiumServices";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { getServiceById, getServices, } from "../../api/serviceApi";
+import { createOrder } from "../../api/orderApi";
 
 // ---- inlined from utils ----
 const ICONS = {
@@ -21,8 +24,8 @@ const ICONS = {
   "Investment & Funding": TrendingUp
 };
 
-const toSlug = (title) =>
-  title.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+// const toSlug = (title) =>
+//   title.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 // ---------------------------
 
 const CATEGORIES = ["All", "Incorporation", "Compliance", "Licensing", "Certification"];
@@ -31,13 +34,45 @@ const CONTACT_EMAIL = "info@initialcorps.in";
 const WHATSAPP_NUMBER = "919876543210";
 
 const ServiceDetail = ({ plan }) => {
-  const { slug } = useParams();
+  const { id } = useParams();
   const [category, setCategory] = useState("All");
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
   const [submitted, setSubmitted] = useState(false);
 
+
+  const orderMutation = useMutation({
+    mutationFn: createOrder,
+    onSuccess: () => {
+      setSubmitted(true);
+
+      setForm({
+        name: "",
+        email: "",
+        phone: "",
+        message: "",
+      });
+    },
+    onError: (error) => {
+      alert(error.response?.data?.message || "Something went wrong");
+    },
+  });
+
+
+  const { data: service, isLoading, error } = useQuery({
+    queryKey: ["service", id],
+    queryFn: () => getServiceById(id)
+  })
+
+  console.log("service data", service)
+  const { data: servicesData, isLoading: isLoadingData } = useQuery({
+    queryKey: ["services"],
+    queryFn: getServices
+  })
+
+
+
   const services = plan === "premium" ? premiumServices : basicServices;
-  const service = services.find((s) => toSlug(s.title) === slug);
+  // const service = services.find((s) => toSlug(s.title) === slug);
 
   if (!service) return <Navigate to={`/${plan}`} replace />;
 
@@ -49,8 +84,26 @@ const ServiceDetail = ({ plan }) => {
   const filtered = category === "All" ? services : services.filter((s) => s.category === category);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
-  const handleSubmit = (e) => { e.preventDefault(); setSubmitted(true); };
+  const handleSubmit = (e) => {
+    e.preventDefault();
 
+    orderMutation.mutate({
+      fullName: form.name,
+      email: form.email,
+      phone: form.phone,
+      message: form.message,
+
+      service: service.title,
+      plan: plan === "premium" ? "Premium" : "Basic",
+      amount: plan === "premium"
+        ? service.premiumPrice
+        : service.basicPrice,
+    });
+  };
+
+  if (isLoading) {
+    return <p>Loading....</p>
+  }
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr_320px] gap-6 items-start">
 
@@ -59,13 +112,12 @@ const ServiceDetail = ({ plan }) => {
         <div className="bg-[#0F2A52] px-5 py-5">
           <p className="text-[11px] font-bold tracking-widest text-slate-300 mb-3">FILTER BY</p>
           <div className="flex flex-wrap gap-2">
-            {CATEGORIES.map((cat) => (
+            {CATEGORIES?.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setCategory(cat)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
-                  category === cat ? "bg-amber-400 text-slate-900" : "bg-white/10 text-slate-200 hover:bg-white/20"
-                }`}
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${category === cat ? "bg-amber-400 text-slate-900" : "bg-white/10 text-slate-200 hover:bg-white/20"
+                  }`}
               >
                 {cat}
               </button>
@@ -74,32 +126,33 @@ const ServiceDetail = ({ plan }) => {
         </div>
 
         <div className="max-h-[520px] overflow-y-auto">
-          {filtered.map((s) => {
-            const Icon = ICONS[s.title] || FileText;
-            const isActive = toSlug(s.title) === slug;
-            return (
-              <Link
-                key={s.title}
-                to={`/${plan}/${toSlug(s.title)}`}
-                className={`flex items-center gap-3 px-5 py-3.5 border-b border-slate-100 last:border-b-0 transition-colors ${
-                  isActive ? "bg-[#0F2A52]" : "hover:bg-slate-50"
-                }`}
-              >
-                <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${isActive ? "bg-white/10" : "bg-slate-100"}`}>
-                  <Icon size={17} className={isActive ? "text-white" : "text-slate-600"} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className={`text-sm font-semibold truncate ${isActive ? "text-white" : "text-slate-800"}`}>{s.title}</p>
-                  <p className={`text-xs ${isActive ? "text-slate-300" : "text-slate-500"}`}>{s.price}</p>
-                </div>
-                {s.popular && (
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${isActive ? "bg-amber-400 text-slate-900" : "bg-amber-100 text-amber-700"}`}>
-                    Hot
-                  </span>
-                )}
-              </Link>
-            );
-          })}
+          {
+            isLoadingData ? <></> : (
+              servicesData?.map((s) => {
+                const Icon = ICONS[s.title] || FileText;
+                // const isActive = toSlug(s.title) === slug;
+                return (
+                  <Link
+                    key={s.title}
+                    to={`/basic/${s?._id}`}
+                    className={`flex items-center gap-3 px-5 py-3.5 border-b border-slate-100 last:border-b-0 transition-colors `}
+                  >
+                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 }`}>
+                      <Icon size={17} className={"text-slate-600"} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className={`text-sm font-semibold truncate text-slate-800"}`}>{s?.title}</p>
+                      <p className={`text-xs "text-slate-500"}`}>{s?.basicPrice}</p>
+                    </div>
+                    {s.popular && (
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 bg-amber-100 text-amber-700"}`}>
+                        Hot
+                      </span>
+                    )}
+                  </Link>
+                );
+              })
+            )}
         </div>
       </div>
 
@@ -119,26 +172,26 @@ const ServiceDetail = ({ plan }) => {
                   </span>
                 )}
               </div>
-              <p className="text-sm text-slate-500 mt-1">{service.subtitle}</p>
+              <p className="text-sm text-slate-500 mt-1">{service?.shortDescription}</p>
             </div>
           </div>
           <div className="text-right flex-shrink-0">
-            <p className={`text-2xl font-extrabold ${accent.price}`}>{service.price}</p>
+            <p className={`text-2xl font-extrabold ${accent.price}`}>{service.basicPrice}</p>
             <p className="flex items-center justify-end gap-1 text-xs text-slate-400 mt-1">
-              <Clock size={12} /> {service.duration}
+              <Clock size={12} /> {service?.basicTimeline}
             </p>
           </div>
         </div>
 
         <div className="px-6 py-6">
           <h2 className="text-base font-bold text-slate-900 mb-2">About This Service</h2>
-          <p className="text-sm text-slate-600 leading-relaxed mb-6">{service.description}</p>
+          <p className="text-sm text-slate-600 leading-relaxed mb-6">{service?.longDescription}</p>
 
           <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 mb-3">
             <CheckCircle2 size={17} className="text-slate-700" /> What's Included
           </h2>
           <ul className="space-y-2.5 mb-6">
-            {service.features.map((item, i) => (
+            {service?.whatsIncluded?.map((item, i) => (
               <li key={i} className="flex items-center gap-2.5">
                 <CheckCircle2 size={16} className={accent.check} />
                 <span className="text-sm text-slate-700">{item}</span>
@@ -148,7 +201,7 @@ const ServiceDetail = ({ plan }) => {
 
           <h2 className="text-base font-bold text-slate-900 mb-3">Documents Required</h2>
           <ul className="space-y-2.5 mb-6">
-            {service.documentsRequired.map((doc, i) => (
+            {service.documentsRequired?.map((doc, i) => (
               <li key={i} className="flex items-start gap-2.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 flex-shrink-0" />
                 <span className="text-sm text-slate-700">{doc}</span>
@@ -183,7 +236,7 @@ const ServiceDetail = ({ plan }) => {
                 { label: "Full Name *", name: "name", type: "text", placeholder: "Rajesh Kumar" },
                 { label: "Email Address *", name: "email", type: "email", placeholder: "rajesh@company.com" },
                 { label: "Phone Number *", name: "phone", type: "tel", placeholder: "+91 98765 43210" }
-              ].map(({ label, name, type, placeholder }) => (
+              ]?.map(({ label, name, type, placeholder }) => (
                 <div key={name}>
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">{label}</label>
                   <input

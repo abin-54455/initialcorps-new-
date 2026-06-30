@@ -3,30 +3,35 @@ import { Plus } from 'lucide-react';
 import IndividualArticleCard from './IndividualArticles';
 import AddArticles from './AddArticles';
 import EditArticle from './EditArticels';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { deleteArticle, getArticles } from '../../api/articleApi';
 
 const ManageArticles = () => {
-  const [articlesData, setArticlesData] = useState([]);
+
   const [loading, setLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
   const [editingArticle, setEditingArticle] = useState(null);
 
-  // Fetch all articles from backend on lifecycle mount
-  const fetchArticles = async () => {
-    try {
-      const response = await fetch("http://localhost:5000/api/articles");
-      if (!response.ok) throw new Error("Failed to fetch articles");
-      const data = await response.json();
-      setArticlesData(data);
-    } catch (error) {
-      console.error("Error loading articles:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+   const { data: articlesData, isLoading, error } = useQuery({
+    queryKey: ["articles"],
+    queryFn: getArticles
+  })
 
-  useEffect(() => {
-    fetchArticles();
-  }, []);
+  const queryClient = useQueryClient();
+
+const deleteMutation = useMutation({
+  mutationFn: deleteArticle,
+
+  onSuccess: () => {
+    queryClient.invalidateQueries({
+      queryKey: ["articles"],
+    });
+  },
+
+  onError: (error) => {
+    alert(error.response?.data?.message || "Failed to delete service");
+  },
+});
 
   const handleAddArticleClick = () => {
     setIsAdding(true);
@@ -43,19 +48,7 @@ const ManageArticles = () => {
     const confirmation = window.confirm("Are you sure you want to permanently delete this article?");
     if (!confirmation) return;
 
-    try {
-      const response = await fetch(`http://localhost:5000/api/articles/${id}`, {
-        method: "DELETE",
-      });
-
-      if (!response.ok) throw new Error("Failed to eliminate server document");
-
-      // Reactively wipe element out of operational view using Mongoose _id
-      setArticlesData((prevArticles) => prevArticles.filter(item => item._id !== id));
-    } catch (error) {
-      console.error("Delete Error:", error);
-      alert("Failed to delete article");
-    }
+    deleteMutation.mutate(id)
   };
 
   // State sync pipeline executed after successful validation inside AddArticles component
@@ -108,7 +101,7 @@ const ManageArticles = () => {
 
       {!isAdding && !editingArticle && (
         <div className="space-y-4">
-          {loading ? (
+          {isLoading ? (
             <p className="text-slate-400 font-medium text-center text-sm py-4">Loading articles dashboard...</p>
           ) : articlesData.length === 0 ? (
             <p className="text-slate-400 font-medium text-center text-sm py-4">No documents discovered. Click 'Add Article' to publish a new text item.</p>
